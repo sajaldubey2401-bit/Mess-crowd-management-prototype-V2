@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beat the Mess Rush v2 — Live Crowd & Fast Refill Pass</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: #f4f6f8; color: #1f2937; padding: 16px; max-width: 460px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.2rem; color: #111827; }
+    header p { font-size: 0.82rem; color: #6b7280; }
+    .badge-v2 { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 12px; margin-top: 4px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 8px; background: #e5e7eb; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
+    .tab-btn.active { background: #111827; color: #fff; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px; }
+    .status-box { text-align: center; padding: 20px; border-radius: 10px; color: #fff; margin: 12px 0; }
+    .green { background: #16a34a; }
+    .yellow { background: #d97706; }
+    .red { background: #dc2626; }
+    .status-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; }
+    .status-sub { font-size: 0.9rem; margin-top: 4px; opacity: 0.95; }
+    .meta { font-size: 0.8rem; color: #6b7280; text-align: center; margin-bottom: 12px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-dark { background: #1f2937; color: #fff; }
+    .pass-ticket { border: 2px dashed #16a34a; background: #f0fdf4; padding: 16px; border-radius: 12px; text-align: center; margin-top: 12px; }
+    .pass-code { font-size: 1.45rem; font-weight: 800; color: #15803d; margin: 6px 0; }
+    .counter-tag { background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.82rem; padding: 6px 10px; border-radius: 6px; margin: 8px 0; display: inline-block; }
+    .stat-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px; text-align: center; margin: 12px 0; }
+    .stat-num { font-size: 1.6rem; font-weight: 800; color: #16a34a; }
+    .staff-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #e5e7eb; text-align: center; }
+    .hidden { display: none; }
+    ul { padding-left: 18px; font-size: 0.9rem; line-height: 1.6; color: #374151; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🍽️ Beat the Mess Rush (P01)</h1>
+    <p>Hostel Mess Live Crowd & Express Refill Portal</p>
+    <span class="badge-v2">Prototype v2 — Updated After Round 1 Testing</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('crowd', this)">1. Crowd</button>
+    <button class="tab-btn" onclick="showTab('pass', this)">2. Refill Pass</button>
+    <button class="tab-btn" onclick="showTab('menu', this)">3. Menu</button>
+    <button class="tab-btn" onclick="showTab('return', this)">4. Return</button>
+  </div>
+
+  <!-- SCREEN 1: LIVE CROWD -->
+  <div id="crowd" class="card">
+    <h3>Live Mess Crowd Status</h3>
+    <div id="statusBanner" class="status-box red">
+      <div id="statusLabel" class="status-title">RED — HEAVY RUSH</div>
+      <div id="statusWait" class="status-sub">Est. Wait: 15–18 Mins · Seats: ~95% Full</div>
+    </div>
+    <p class="meta" id="lastUpdated">Last updated: 12:52 PM · Heading over: <strong id="count">42</strong></p>
+    <p style="font-size:0.84rem; color:#4b5563; margin-bottom:10px;">
+      <strong>Tip:</strong> Flexible schedule? Waiting 15 mins drops queue time to under 3 mins.
+    </p>
+    <button class="btn btn-primary" onclick="checkIn()">✋ I'm Heading to Mess Now</button>
+  </div>
+
+  <!-- SCREEN 2: FAST REFILL PASS (ITERATED FIX #1) -->
+  <div id="pass" class="card hidden">
+    <h3>Express Second-Serving Pass</h3>
+    <p style="font-size:0.84rem; color:#4b5563; margin: 8px 0;">
+      Take a <strong>smaller first portion</strong> without worrying about queues. Your 25-minute timer only starts when you activate the pass at your dining table.
+    </p>
+    <button id="claimBtn" class="btn btn-success" onclick="claimPass()">🎟️ Activate Pass at Table (Starts 25-Min Timer)</button>
+    <div id="passBox" class="pass-ticket hidden">
+      <div style="font-size:0.78rem; font-weight:700; color:#166534;">ACTIVE EXPRESS REFILL PASS</div>
+      <div class="pass-code" id="passId">#P01-842</div>
+      <div class="counter-tag">📍 Show at Left-Side Roti Counter (Express Lane)</div>
+      <div style="font-size:0.78rem; color:#6b7280; margin-top:4px;">Timer started now · Valid for 25 mins · Single Use</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: MENU & PORTION GUIDE -->
+  <div id="menu" class="card hidden">
+    <h3>Today's Lunch Menu (12:30 – 2:15 PM)</h3>
+    <ul style="margin: 10px 0;">
+      <li>Tawa Roti (Hot counter)</li>
+      <li>Jeera Rice & Dal Tadka</li>
+      <li>Aloo Gobhi Masala & Curd</li>
+    </ul>
+    <div style="background:#fef3c7; padding:10px; border-radius:8px; font-size:0.82rem; color:#92400e;">
+      <strong>Zero-Waste Pledge:</strong> Start with 2 rotis & half rice. Activate your Fast Refill Pass at your table if still hungry!
+    </div>
+  </div>
+
+  <!-- SCREEN 4: PLATE RETURN & ZERO-WASTE CHECK-OUT -->
+  <div id="return" class="card hidden">
+    <h3>Plate Return & Waste Tracker</h3>
+    <p style="font-size:0.84rem; color:#4b5563; margin: 8px 0;">
+      Finished eating? Tap below when returning a clean plate to log zero waste and free up live seat count.
+    </p>
+    <div class="stat-box">
+      <div class="stat-num" id="cleanPlates">118</div>
+      <div style="font-size:0.82rem; color:#166534; font-weight:600;">Zero-Waste Plates Logged Today</div>
+    </div>
+    <button id="returnBtn" class="btn btn-success" onclick="logCleanPlate()">♻️ Log Clean Plate & Exit Mess</button>
+  </div>
+
+  <!-- SCREEN 5: STAFF 1-TAP UPDATE (ITERATED FIX #2) -->
+  <div id="staff" class="card hidden">
+    <h3>Mess Staff Quick Control</h3>
+    <p style="font-size:0.84rem; color:#4b5563; margin: 6px 0 12px;">
+      Tap once to update the live student crowd board:
+    </p>
+    <button class="btn btn-success" onclick="setStatus('green', 'GREEN — LOW CROWD', 'Est. Wait: 0–3 Mins · Plenty of Seats')">Set GREEN (0–3 Mins)</button>
+    <button class="btn" style="background:#d97706; color:#fff;" onclick="setStatus('yellow', 'YELLOW — MODERATE', 'Est. Wait: 6–8 Mins · Filling Up')">Set YELLOW (6–8 Mins)</button>
+    <button class="btn" style="background:#dc2626; color:#fff;" onclick="setStatus('red', 'RED — HEAVY RUSH', 'Est. Wait: 15–18 Mins · Seats: ~95% Full')">Set RED (15+ Mins)</button>
+  </div>
+
+  <!-- PROMINENT STAFF FOOTER BUTTON (FIX #2) -->
+  <div class="staff-footer">
+    <button class="btn btn-dark" onclick="openStaffPanel()">👨‍🍳 Mess Staff: Update Live Status</button>
+  </div>
+
+  <script>
+    let headingCount = 42;
+    let cleanCount = 118;
+    function showTab(id, el) {
+      ['crowd', 'pass', 'menu', 'return', 'staff'].forEach(t => document.getElementById(t).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+    function openStaffPanel() {
+      showTab('staff', null);
+    }
+    function checkIn() {
+      headingCount++;
+      document.getElementById('count').innerText = headingCount;
+      alert('Logged! Kitchen & crowd meter updated.');
+    }
+    function claimPass() {
+      const code = '#P01-' + Math.floor(100 + Math.random() * 900);
+      document.getElementById('passId').innerText = code;
+      document.getElementById('passBox').classList.remove('hidden');
+      document.getElementById('claimBtn').innerText = '✅ Pass Active (Timer Running — 25 Mins)';
+    }
+    function logCleanPlate() {
+      cleanCount++;
+      document.getElementById('cleanPlates').innerText = cleanCount;
+      document.getElementById('returnBtn').innerText = '✅ Clean Plate Logged! Seat Freed';
+      alert('Thank you! Zero-waste plate recorded and live seat count updated.');
+    }
+    function setStatus(color, title, sub) {
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'status-box ' + color;
+      document.getElementById('statusLabel').innerText = title;
+      document.getElementById('statusWait').innerText = sub;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('lastUpdated').innerHTML = 'Last updated: ' + now + ' · Heading over: <strong id="count">' + headingCount + '</strong>';
+      alert('Live status updated to ' + color.toUpperCase() + '!');
+    }
+  </script>
+</body>
+</html>
